@@ -7,7 +7,7 @@ from enterprise_graphify.chunker import merge_chunk_files, write_chunks
 from enterprise_graphify.extractors.angular import AngularExtractor
 from enterprise_graphify.extractors.java_spring import JavaSpringExtractor
 from enterprise_graphify.impact import analyze_impact
-from enterprise_graphify.index_store import search_chunks
+from enterprise_graphify.index_store import get_index_status, search_chunks
 from enterprise_graphify.merger import merge_graphs
 from enterprise_graphify.models import Graph
 from enterprise_graphify.utils import load_json, write_json
@@ -78,7 +78,7 @@ def impact_from_graph(
     if index_db:
         retrieved = search_chunks(index_db, requirement, top_k=top_k)
         chunk_paths = []
-        retrieval_source = "sqlite_fts_index"
+        retrieval_source = get_index_status(index_db).get("source", "sqlite_index")
     elif chunk_paths is None:
         inferred = infer_chunk_path(graph_path)
         chunk_paths = [inferred] if inferred else []
