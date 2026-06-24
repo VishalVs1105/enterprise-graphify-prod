@@ -1,0 +1,39 @@
+cd enterprise-graphify-prod
+.\venv\Scripts\Activate.ps1
+
+python cli.py graphify `
+  --repo-name customer-service `
+  --repo-type spring `
+  --path examples/spring-demo `
+  --out out/customer-service.graph.json
+
+python cli.py graphify `
+  --repo-name web-app `
+  --repo-type angular `
+  --path examples/angular-demo `
+  --out out/web-app.graph.json
+
+python cli.py graphify `
+  --repo-name web-app `
+  --repo-type angular `
+  --path examples/angular-demo `
+  --out out/web-app.graph.json
+
+python cli.py merge `
+  --graphs out/customer-service.graph.json out/web-app.graph.json `
+  --out out/enterprise.graph.json
+
+python cli.py index-build `
+  --chunks out/enterprise.graph.chunks.jsonl `
+  --db out/enterprise.index.sqlite
+
+python cli.py impact `
+  --graph out/enterprise.graph.json `
+  --index-db out/enterprise.index.sqlite `
+  --requirement "Add PAN validation during customer onboarding and show error in Angular UI" `
+  --out out/impact.json
+
+python cli.py copilot-pack `
+  --impact out/impact.json `
+  --graph out/enterprise.graph.json `
+  --out-dir out/copilot-pack-pan
